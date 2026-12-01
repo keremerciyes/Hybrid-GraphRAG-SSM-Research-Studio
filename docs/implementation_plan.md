@@ -1,6 +1,6 @@
 # Implementation Plan: Hybrid GraphRAG & Multi-Agent SSM Research/Coding Studio
 
-> **Status:** APPROVED — Phase 0 and Phase 1 complete (Phase 2 next).
+> **Status:** APPROVED — Phase 0, Phase 1, and Phase 2 complete (Phase 3 next).
 > **Single source of truth:** Keep this file synchronized whenever architecture, phase scope, or runtime decisions change (never rely only on the chat artifact copy).
 > **Confirmed Decisions:**
 > - Package layout: `src/ssm_studio/<module>/`
@@ -405,7 +405,7 @@ limit max_rows;
 ```
 
 > [!NOTE]
-> Retrieval composition (seed → entities → neighborhood → evidence) is done **in Python by default** as 3–4 small bounded RPCs. Each one can be timed, tested and retried on its own. A single composite `graphrag_context()` jsonb RPC gets added only if round-trip latency to cloud Supabase turns out to matter (measured in Phase 2).
+> Retrieval composition (seed → entities → neighborhood → evidence) is done **in Python by default** as 3–4 small bounded RPCs. Each one can be timed, tested and retried on its own. Phase 2 measured `33.37 ms` total end-to-end retrieval against Postgres (`hybrid=11.73 ms`, `seed=9.50 ms`, `walk=8.65 ms`, `evidence=3.06 ms`), so a single composite `graphrag_context()` jsonb RPC remains unnecessary unless cloud Supabase RTT later warrants it.
 
 ---
 

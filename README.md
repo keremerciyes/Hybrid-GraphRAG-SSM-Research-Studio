@@ -4,10 +4,10 @@ Hybrid GraphRAG and Multi-Agent Research/Coding Studio for State Space Model (SS
 
 | Phase | Scope | Status |
 |---|---|---|
-| Phase 0 | Governance (`GEMINI.md`, rules, skills), scaffolding, test harness | In progress |
-| Phase 1 | Supabase SQL migrations, math-aware ingestion, offline KG extraction | Planned |
-| Phase 2 | OpenAI-compatible Hybrid LLM Gateway, KV-cache PromptBuilder, Retriever & Pruner | Planned |
-| Phase 3 | LangGraph Multi-Agent workflow & deterministic/LLM Verifier loop | Planned |
+| Phase 0 | Governance (`GEMINI.md`, rules, skills), scaffolding, test harness | Complete |
+| Phase 1 | Supabase SQL migrations, math-aware ingestion, offline KG extraction | Complete |
+| Phase 2 | OpenAI-compatible Hybrid LLM Gateway, KV-cache PromptBuilder, Retriever & Pruner | Complete |
+| Phase 3 | LangGraph Multi-Agent workflow & deterministic/LLM Verifier loop | Next |
 | Phase 4 | FastAPI SSE + Chainlit UI (agent trace, local/cloud routing, token savings) | Planned |
 | Phase 5 | Thin Typer CLI (`studio`) & FastMCP server wrappers | Planned |
 

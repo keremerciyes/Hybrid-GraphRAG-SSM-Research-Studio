@@ -23,6 +23,7 @@ Entry point for declarative architectural memory, research synthesis, and verifi
 - [implementation_plan.md](../implementation_plan.md) — Single source of truth for phases, edge cases, schema, and confirmed hardware/runtime decisions.
 - [Phase 0 Walkthrough](../walkthroughs/phase-0.md) — Governance, scaffolding, and test harness verification (`24` unit passed, `99%` coverage).
 - [Phase 1 Walkthrough](../walkthroughs/phase-1.md) — Supabase SQL migrations, math-aware ingestion, and KG extraction verification (`46` passed, `85%` coverage).
+- [Phase 2 Walkthrough](../walkthroughs/phase-2.md) — Hybrid LLM gateway, KV-cache `PromptBuilder`, `HybridGraphRetriever`, and extractive `ContextPruner` verification (`75` passed, `87%` coverage).
 
 ---
 
@@ -36,6 +37,7 @@ Entry point for declarative architectural memory, research synthesis, and verifi
 ### Walkthroughs (`walkthroughs/`)
 
 - [[2026-12-01-dual-layer-context-setup]] — Setup and verification of the Graphify structural code graph and Obsidian-compatible `docs/vault/` memory layer.
+- [[2026-12-01-phase-2-gateway-retriever-pruner]] — Phase 2 verification summary: OpenAI-compatible `ModelGateway`, byte-identical `PromptBuilder`, `HybridGraphRetriever`, and `ContextPruner` eval metrics.
 
 ### SSM & Mamba Paper Notes (`papers/`)
 

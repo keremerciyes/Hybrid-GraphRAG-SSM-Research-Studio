@@ -1,0 +1,30 @@
+{"id": "sem-01", "category": "semantic", "query": "How do orthogonal polynomial projections encode infinite historical memory?", "target_entities": [], "gold_chunk_keys": ["hippo_eq"]}
+{"id": "sem-02", "category": "semantic", "query": "How does low-rank diagonal decomposition enable subquadratic Fourier convolution without attention?", "target_entities": [], "gold_chunk_keys": ["s4_dplr"]}
+{"id": "sem-03", "category": "semantic", "query": "How do multi-input diagonalized recurrences run parallel prefix scans cleanly?", "target_entities": [], "gold_chunk_keys": ["s5_mimo"]}
+{"id": "sem-04", "category": "semantic", "query": "Which hybrid architecture uses shift gating for associative induction recall?", "target_entities": [], "gold_chunk_keys": ["h3_gating"]}
+{"id": "sem-05", "category": "semantic", "query": "How do input-dependent time-varying steps perform selective content filtering?", "target_entities": [], "gold_chunk_keys": ["mamba_selective"]}
+{"id": "sem-06", "category": "semantic", "query": "How does state space duality connect semiseparable tensors with block matmuls?", "target_entities": [], "gold_chunk_keys": ["mamba2_ssd"]}
+{"id": "sem-07", "category": "semantic", "query": "How are continuous dynamics discretized via zero-order hold steps?", "target_entities": [], "gold_chunk_keys": ["hippo_zoh"]}
+{"id": "sem-08", "category": "semantic", "query": "How does SRAM kernel fusion eliminate HBM materialization overhead?", "target_entities": [], "gold_chunk_keys": ["mamba_hardware"]}
+{"id": "sem-09", "category": "semantic", "query": "How are Hurwitz eigenvalue decay constraints enforced for stability?", "target_entities": [], "gold_chunk_keys": ["s4_stability"]}
+{"id": "sem-10", "category": "semantic", "query": "How is causal masked recurrence implemented as a PyTorch module forward pass?", "target_entities": [], "gold_chunk_keys": ["mamba2_code"]}
+{"id": "lex-01", "category": "lexical", "query": "A_{n,k} -(2n+1)^{1/2}(2k+1)^{1/2} tag(1)", "target_entities": [], "gold_chunk_keys": ["hippo_eq"]}
+{"id": "lex-02", "category": "lexical", "query": "Delta_t softplus(W x_t + b) bilinear", "target_entities": [], "gold_chunk_keys": ["hippo_zoh"]}
+{"id": "lex-03", "category": "lexical", "query": "Woodbury identity Cauchy kernel O(N log N)", "target_entities": [], "gold_chunk_keys": ["s4_dplr"]}
+{"id": "lex-04", "category": "lexical", "query": "Re(lambda_i) <= -1e-4 Hurwitz", "target_entities": [], "gold_chunk_keys": ["s4_stability"]}
+{"id": "lex-05", "category": "lexical", "query": "Blelloch parallel_scan_op N=64 H=256", "target_entities": [], "gold_chunk_keys": ["s5_mimo"]}
+{"id": "lex-06", "category": "lexical", "query": "q_t circ SSM_shift(k_t) induction head", "target_entities": [], "gold_chunk_keys": ["h3_gating"]}
+{"id": "lex-07", "category": "lexical", "query": "d_state=16 d_conv=4 expand=2 SelectiveScanBlock", "target_entities": [], "gold_chunk_keys": ["mamba_selective"]}
+{"id": "lex-08", "category": "lexical", "query": "fused_selective_scan_fwd chunk_size=256", "target_entities": [], "gold_chunk_keys": ["mamba_hardware"]}
+{"id": "lex-09", "category": "lexical", "query": "headdim=64 1-semiseparable (L circ (Q K^T)) V", "target_entities": [], "gold_chunk_keys": ["mamba2_ssd"]}
+{"id": "lex-10", "category": "lexical", "query": "class SSDLayer(nn.Module) A_log dt", "target_entities": [], "gold_chunk_keys": ["mamba2_code"]}
+{"id": "hop-01", "category": "two_hop_graph", "query": "Which ancestor specification lies two hops upstream of Mamba-2?", "target_entities": ["Mamba-2"], "gold_chunk_keys": ["s4_dplr"]}
+{"id": "hop-02", "category": "two_hop_graph", "query": "Which ancestor specification lies two hops upstream of Mamba?", "target_entities": ["Mamba"], "gold_chunk_keys": ["hippo_eq"]}
+{"id": "hop-03", "category": "two_hop_graph", "query": "Which ancestor discretization rule lies two hops upstream of S5?", "target_entities": ["S5"], "gold_chunk_keys": ["hippo_zoh"]}
+{"id": "hop-04", "category": "two_hop_graph", "query": "Which predecessor bound sits two hops upstream of S5?", "target_entities": ["S5"], "gold_chunk_keys": ["s4_stability"]}
+{"id": "hop-05", "category": "two_hop_graph", "query": "Which ancestor basis sits two hops upstream of H3?", "target_entities": ["H3"], "gold_chunk_keys": ["hippo_eq"]}
+{"id": "hop-06", "category": "two_hop_graph", "query": "Which parent implementation sits upstream of SSDLayer?", "target_entities": ["SSDLayer"], "gold_chunk_keys": ["mamba_hardware"]}
+{"id": "hop-07", "category": "two_hop_graph", "query": "Which ancestor formulation sits two hops upstream of SelectiveScanBlock?", "target_entities": ["SelectiveScanBlock"], "gold_chunk_keys": ["s4_dplr"]}
+{"id": "hop-08", "category": "two_hop_graph", "query": "Which ancestor basis sits two hops upstream of BlellochScan?", "target_entities": ["BlellochScan"], "gold_chunk_keys": ["hippo_eq"]}
+{"id": "hop-09", "category": "two_hop_graph", "query": "Which replaced predecessor sits adjacent to Mamba-2?", "target_entities": ["Mamba-2"], "gold_chunk_keys": ["h3_gating"]}
+{"id": "hop-10", "category": "two_hop_graph", "query": "Which parent block sits one hop upstream of SSDLayer?", "target_entities": ["SSDLayer"], "gold_chunk_keys": ["mamba_selective"]}

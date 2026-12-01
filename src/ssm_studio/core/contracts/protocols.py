@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import AsyncIterator, Sequence
 from pathlib import Path
 from typing import Protocol, runtime_checkable
 
@@ -21,6 +21,13 @@ from ssm_studio.core.contracts.kg import (
     KGEdgeInsert,
     KGEntityRecord,
     KGEntityUpsert,
+)
+from ssm_studio.core.contracts.llm import (
+    ChatMessage,
+    ChatRequest,
+    ChatResult,
+    ProviderCapabilities,
+    TokenDelta,
 )
 from ssm_studio.core.contracts.retrieval import (
     ChunkHit,
@@ -187,4 +194,35 @@ class GraphStore(Protocol):
         per_entity: int = 2,
     ) -> list[ChunkHit]:
         """Retrieve supporting evidence chunks for traversed KG entities."""
+        ...
+
+
+@runtime_checkable
+class ChatProvider(Protocol):
+    """OpenAI-compatible or native LLM provider seam for ModelGateway."""
+
+    @property
+    def capabilities(self) -> ProviderCapabilities:
+        """Feature support flags for this provider profile."""
+        ...
+
+    async def chat(self, req: ChatRequest) -> ChatResult:
+        """Execute a non-streaming chat completion."""
+        ...
+
+    def stream(self, req: ChatRequest) -> AsyncIterator[TokenDelta]:
+        """Stream chat completion token deltas."""
+        ...
+
+
+@runtime_checkable
+class TokenCounter(Protocol):
+    """Estimates token counts for pre-flight context budgeting and pruning."""
+
+    def count_text(self, text: str, *, model: str | None = None) -> int:
+        """Count tokens in a plain string."""
+        ...
+
+    def count_messages(self, messages: Sequence[ChatMessage], *, model: str | None = None) -> int:
+        """Count tokens across a sequence of chat messages."""
         ...

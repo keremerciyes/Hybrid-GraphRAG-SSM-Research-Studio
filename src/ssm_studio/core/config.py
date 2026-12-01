@@ -16,6 +16,7 @@ from ssm_studio.core.contracts.common import (
     ModelProfileName,
     ProviderKind,
 )
+from ssm_studio.core.contracts.llm import ProviderCapabilities
 
 
 class ModelProfileConfig(BaseModel):
@@ -32,6 +33,18 @@ class ModelProfileConfig(BaseModel):
     temperature: float = Field(default=0.0, ge=0.0, le=2.0)
     timeout_s: float = Field(default=60.0, gt=0.0)
     max_concurrency: int = Field(default=2, gt=0)
+    supports_json_schema: bool = True
+    supports_usage_cached_tokens: bool = True
+    cache_prompt: bool = False
+
+    def capabilities(self) -> ProviderCapabilities:
+        """Build ProviderCapabilities derived from this profile configuration."""
+        return ProviderCapabilities(
+            json_schema=self.supports_json_schema,
+            prompt_cache_control=False,
+            usage_cached_tokens=self.supports_usage_cached_tokens,
+            streaming=True,
+        )
 
     @model_validator(mode="after")
     def _validate_token_budget(self) -> Self:
