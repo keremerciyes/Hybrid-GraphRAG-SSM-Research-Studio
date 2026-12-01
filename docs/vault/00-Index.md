@@ -1,0 +1,46 @@
+---
+title: "SSM Studio Knowledge Vault — Index"
+type: "index"
+status: "active"
+tags: [index, graphrag, ssm, architecture]
+summary: "Map of Content linking the Graphify AST structural map, governance docs, ADRs, SSM paper notes, walkthroughs, and bug postmortems."
+updated: "2026-12-01"
+---
+
+# SSM Studio — Knowledge Vault (`docs/vault/`)
+
+Entry point for declarative architectural memory, research synthesis, and verification records. Read this index and note YAML `summary` lines before opening full notes.
+
+## Structural Code Map (Graphify)
+
+- **AST Architecture Report:** [GRAPH_REPORT.md](../../graphify-out/GRAPH_REPORT.md) — Auto-generated structural code graph (`822` nodes, `2033` edges, `66` communities; zero LLM tokens).
+- **Queryable Graph JSON:** `graphify-out/graph.json` — Query via `graphify query "<topic>"`, `graphify path "<A>" "<B>"`, or `graphify explain "<symbol>"` before opening source files.
+- **Navigation Rule:** [.agents/rules/04-token-efficient-navigation.md](../../.agents/rules/04-token-efficient-navigation.md)
+
+## Governance & Master Plan
+
+- [GEMINI.md](../../GEMINI.md) — Global architecture invariants, layer boundaries, contract-first typing, KV-cache prompt layout, and phase-gate protocol.
+- [implementation_plan.md](../implementation_plan.md) — Single source of truth for phases, edge cases, schema, and confirmed hardware/runtime decisions.
+- [Phase 0 Walkthrough](../walkthroughs/phase-0.md) — Governance, scaffolding, and test harness verification (`24` unit passed, `99%` coverage).
+- [Phase 1 Walkthrough](../walkthroughs/phase-1.md) — Supabase SQL migrations, math-aware ingestion, and KG extraction verification (`46` passed, `85%` coverage).
+
+---
+
+## Map of Content (Progressive Disclosure)
+
+### Architecture Decision Records (`adrs/`)
+
+- [[ADR-001-supabase-pgvector-graphrag]] — Single-store Supabase Postgres + `pgvector` HNSW + `tsvector` RRF + bounded `WITH RECURSIVE` CTEs chosen over Neo4j.
+- [[ADR-002-hybrid-local-cloud-llm-gateway]] — Named-profile OpenAI-compatible gateway + quantized local Q4 models + vLLM readiness + byte-identical KV-cache prefix ordering.
+
+### Walkthroughs (`walkthroughs/`)
+
+- [[2026-12-01-dual-layer-context-setup]] — Setup and verification of the Graphify structural code graph and Obsidian-compatible `docs/vault/` memory layer.
+
+### SSM & Mamba Paper Notes (`papers/`)
+
+- _No distilled paper notes yet._ Add notes using `.agents/skills/vault-memory-updater/SKILL.md` as HiPPO, S4, S5, H3, Mamba, and Mamba-2 papers are ingested.
+
+### Bug Postmortems (`bugs/`)
+
+- _No bug postmortems recorded yet._ Add non-obvious root causes, Windows/asyncpg/pgvector quirks, and regression test links here.

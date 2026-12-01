@@ -1,0 +1,1 @@
+"""SSM Studio test suite."""

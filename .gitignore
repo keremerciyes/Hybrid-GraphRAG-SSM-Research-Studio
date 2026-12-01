@@ -1,0 +1,38 @@
+# Python / virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+build/
+dist/
+.venv/
+venv/
+
+# Tool caches
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Papers & local runtime caches
+papers/*.pdf
+papers/*.PDF
+.cache/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Graphify (keep graph.json and GRAPH_REPORT.md tracked; ignore cache)
+graphify-out/cache/
