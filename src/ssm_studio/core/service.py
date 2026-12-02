@@ -2,16 +2,24 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Sequence
+
+from ssm_studio.agents.graph import StudioWorkflowRunner
 from ssm_studio.core.config import Settings
-from ssm_studio.core.contracts.common import ComponentHealth, HealthReport, HealthStatus
+from ssm_studio.core.contracts.agents import Intent, StudioRequest, StudioResponse
+from ssm_studio.core.contracts.common import (
+    ComponentHealth,
+    HealthReport,
+    HealthStatus,
+    ModelProfileName,
+)
 from ssm_studio.core.contracts.documents import IngestReport, IngestRequest
+from ssm_studio.core.contracts.events import StudioEvent
 from ssm_studio.core.contracts.retrieval import RetrievalResult, SearchRequest
 from ssm_studio.core.errors import ConfigurationError
 from ssm_studio.core.logs import get_logger
-from ssm_studio.graphrag.pruner import ContextPruner
 from ssm_studio.graphrag.retriever import HybridGraphRetriever
 from ssm_studio.ingestion.pipeline import IngestionPipeline
-from ssm_studio.llm.gateway import ModelGateway
 
 
 class ResearchStudioService:
@@ -23,14 +31,12 @@ class ResearchStudioService:
         *,
         pipeline: IngestionPipeline | None = None,
         retriever: HybridGraphRetriever | None = None,
-        pruner: ContextPruner | None = None,
-        gateway: ModelGateway | None = None,
+        workflow: StudioWorkflowRunner | None = None,
     ) -> None:
         self._settings = settings
         self._pipeline = pipeline
         self._retriever = retriever
-        self._pruner = pruner
-        self._gateway = gateway
+        self._workflow = workflow
         self._logger = get_logger(__name__)
 
     @property
@@ -38,15 +44,12 @@ class ResearchStudioService:
         """Return the configuration bound to this service."""
         return self._settings
 
-    @property
-    def pruner(self) -> ContextPruner | None:
-        """Return configured ContextPruner if available."""
-        return self._pruner
-
-    @property
-    def gateway(self) -> ModelGateway | None:
-        """Return configured ModelGateway if available."""
-        return self._gateway
+    def _require_workflow(self) -> StudioWorkflowRunner:
+        if self._workflow is None:
+            raise ConfigurationError(
+                "StudioWorkflowRunner is not configured on ResearchStudioService"
+            )
+        return self._workflow
 
     async def ingest(self, req: IngestRequest | None = None) -> IngestReport:
         """Run the idempotent paper ingestion pipeline."""
@@ -61,6 +64,45 @@ class ResearchStudioService:
                 "HybridGraphRetriever is not configured on ResearchStudioService"
             )
         return await self._retriever.retrieve(req.query)
+
+    async def run(self, req: StudioRequest) -> StudioResponse:
+        """Execute the verified LangGraph multi-agent workflow for a StudioRequest."""
+        return await self._require_workflow().run(req)
+
+    async def stream(self, req: StudioRequest) -> AsyncIterator[StudioEvent]:
+        """Stream UI-agnostic StudioEvents across the multi-agent workflow."""
+        workflow = self._require_workflow()
+        async for event in workflow.stream(req):
+            yield event
+
+    async def compare_papers(
+        self,
+        papers: Sequence[str],
+        focus: str | None = None,
+    ) -> StudioResponse:
+        """Compare named SSM papers via PAPER_DIFF workflow routing."""
+        joined = ", ".join(papers)
+        query = f"Compare {joined}" + (f" focusing on {focus}" if focus else "")
+        req = StudioRequest(
+            query=query,
+            intent_override=Intent.PAPER_DIFF,
+            target_papers=tuple(papers),
+            target_entities=tuple(papers),
+        )
+        return await self.run(req)
+
+    async def generate_ssm_code(
+        self,
+        spec: str,
+        profile: ModelProfileName | None = None,
+    ) -> StudioResponse:
+        """Generate verified PyTorch SSM module code via CODE_GEN workflow routing."""
+        req = StudioRequest(
+            query=spec,
+            intent_override=Intent.CODE_GEN,
+            coder_profile=profile,
+        )
+        return await self.run(req)
 
     async def health(self) -> HealthReport:
         """Report readiness of configuration, canonical embedding space, and papers directory."""

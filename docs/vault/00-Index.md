@@ -4,7 +4,7 @@ type: "index"
 status: "active"
 tags: [index, graphrag, ssm, architecture]
 summary: "Map of Content linking the Graphify AST structural map, governance docs, ADRs, SSM paper notes, walkthroughs, and bug postmortems."
-updated: "2026-12-01"
+updated: "2026-12-02"
 ---
 
 # SSM Studio — Knowledge Vault (`docs/vault/`)
@@ -24,6 +24,7 @@ Entry point for declarative architectural memory, research synthesis, and verifi
 - [Phase 0 Walkthrough](../walkthroughs/phase-0.md) — Governance, scaffolding, and test harness verification (`24` unit passed, `99%` coverage).
 - [Phase 1 Walkthrough](../walkthroughs/phase-1.md) — Supabase SQL migrations, math-aware ingestion, and KG extraction verification (`46` passed, `85%` coverage).
 - [Phase 2 Walkthrough](../walkthroughs/phase-2.md) — Hybrid LLM gateway, KV-cache `PromptBuilder`, `HybridGraphRetriever`, and extractive `ContextPruner` verification (`75` passed, `87%` coverage).
+- [Phase 3 Walkthrough](../walkthroughs/phase-3.md) — LangGraph multi-agent `StateGraph`, specialist nodes, and AST/citation/Mermaid verifier loop (`86` passed, `6` DB integration skipped [Docker stopped], `84%` coverage).
 
 ---
 
@@ -38,6 +39,7 @@ Entry point for declarative architectural memory, research synthesis, and verifi
 
 - [[2026-12-01-dual-layer-context-setup]] — Setup and verification of the Graphify structural code graph and Obsidian-compatible `docs/vault/` memory layer.
 - [[2026-12-01-phase-2-gateway-retriever-pruner]] — Phase 2 verification summary: OpenAI-compatible `ModelGateway`, byte-identical `PromptBuilder`, `HybridGraphRetriever`, and `ContextPruner` eval metrics.
+- [[2026-12-02-phase-3-langgraph-multi-agent-verifier]] — Phase 3 verification summary: LangGraph `StateGraph`, specialist nodes, deterministic/sandboxed verifier loop, and `StudioEvent` streaming.
 
 ### SSM & Mamba Paper Notes (`papers/`)
 
