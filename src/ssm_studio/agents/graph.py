@@ -123,6 +123,11 @@ class StudioWorkflowRunner:
             use_checkpointer=use_checkpointer,
         )
 
+    @property
+    def deps(self) -> NodeDeps:
+        """Return immutable NodeDeps bound to this workflow runner."""
+        return self._deps
+
     def _runnable_config(self, req: StudioRequest) -> RunnableConfig:
         return cast(
             RunnableConfig,

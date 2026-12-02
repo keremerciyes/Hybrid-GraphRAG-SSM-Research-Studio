@@ -104,6 +104,11 @@ from ssm_studio.core.contracts.retrieval import (
     RetrievalResult,
     SearchRequest,
 )
+from ssm_studio.core.contracts.telemetry import (
+    NodeTelemetryStats,
+    TelemetryEventRecord,
+    TelemetrySummary,
+)
 
 __all__ = [
     "MAX_EMBEDDING_DIMENSIONS",
@@ -165,6 +170,7 @@ __all__ = [
     "ModelProfileName",
     "NodeFinishedEvent",
     "NodeStartedEvent",
+    "NodeTelemetryStats",
     "ParsedBlock",
     "ParsedDocument",
     "PdfParser",
@@ -181,6 +187,8 @@ __all__ = [
     "StudioEvent",
     "StudioRequest",
     "StudioResponse",
+    "TelemetryEventRecord",
+    "TelemetrySummary",
     "TokenCounter",
     "TokenDelta",
     "TokenDeltaEvent",

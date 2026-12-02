@@ -37,6 +37,7 @@ from ssm_studio.core.contracts.retrieval import (
     GraphNeighborhoodParams,
     HybridSearchParams,
 )
+from ssm_studio.core.contracts.telemetry import TelemetryEventRecord, TelemetrySummary
 
 
 @runtime_checkable
@@ -194,6 +195,22 @@ class GraphStore(Protocol):
         per_entity: int = 2,
     ) -> list[ChunkHit]:
         """Retrieve supporting evidence chunks for traversed KG entities."""
+        ...
+
+    async def ping(self) -> bool:
+        """Verify store connectivity and readiness."""
+        ...
+
+    async def list_documents(self, *, limit: int = 100) -> list[DocumentRecord]:
+        """List persisted documents ordered newest first."""
+        ...
+
+    async def record_telemetry_events(self, events: Sequence[TelemetryEventRecord]) -> int:
+        """Persist node telemetry rows and return number of rows written."""
+        ...
+
+    async def get_telemetry_summary(self) -> TelemetrySummary:
+        """Aggregate persisted node telemetry into TelemetrySummary."""
         ...
 
 

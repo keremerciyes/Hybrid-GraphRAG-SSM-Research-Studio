@@ -109,6 +109,11 @@ class HybridGraphRetriever:
         self._embedder = embedder
         self._logger = get_logger(__name__)
 
+    @property
+    def store(self) -> GraphStore:
+        """Return the GraphStore bound to this retriever."""
+        return self._store
+
     async def _try_embed_query(
         self,
         query: RetrievalQuery,

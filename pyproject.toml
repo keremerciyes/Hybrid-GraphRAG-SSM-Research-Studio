@@ -117,6 +117,10 @@ module = [
 ]
 ignore_missing_imports = true
 
+[[tool.mypy.overrides]]
+module = ["ssm_studio.interfaces.ui.chainlit_app"]
+disallow_untyped_calls = false
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
@@ -168,6 +172,9 @@ imports = "python -c 'import sys, importlinter.cli; sys.exit(importlinter.cli.li
 test = "python -m pytest"
 test-live = "python -m pytest -m live"
 cov = "python -m pytest --cov --cov-report=term-missing"
+report = "python -m pytest --junitxml=reports/junit.xml --cov --cov-report=html:reports/htmlcov --cov-report=term-missing"
+serve = "python -m uvicorn ssm_studio.interfaces.api.app:get_app --factory --host 127.0.0.1 --port 8000"
+eval-ragas = "python scripts/eval_ragas.py"
 db-up = "docker compose up -d --wait postgres"
 db-migrate = "python scripts/apply_migrations.py"
 db-down = "docker compose down"

@@ -1,6 +1,6 @@
 # Implementation Plan: Hybrid GraphRAG & Multi-Agent SSM Research/Coding Studio
 
-> **Status:** APPROVED — Phase 0, Phase 1, Phase 2, and Phase 3 complete (Phase 4 next).
+> **Status:** APPROVED — Phase 0, Phase 1, Phase 2, Phase 3, and Phase 4 complete (Phase 5 next).
 > **Single source of truth:** Keep this file synchronized whenever architecture, phase scope, or runtime decisions change (never rely only on the chat artifact copy).
 > **Confirmed Decisions:**
 > - Package layout: `src/ssm_studio/<module>/`

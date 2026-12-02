@@ -8,8 +8,8 @@ Hybrid GraphRAG and Multi-Agent Research/Coding Studio for State Space Model (SS
 | Phase 1 | Supabase SQL migrations, math-aware ingestion, offline KG extraction | Complete |
 | Phase 2 | OpenAI-compatible Hybrid LLM Gateway, KV-cache PromptBuilder, Retriever & Pruner | Complete |
 | Phase 3 | LangGraph Multi-Agent workflow & deterministic/LLM Verifier loop | Complete |
-| Phase 4 | FastAPI SSE + Chainlit UI (agent trace, local/cloud routing, token savings) | Next |
-| Phase 5 | Thin Typer CLI (`studio`) & FastMCP server wrappers | Planned |
+| Phase 4 | FastAPI SSE + Chainlit UI (agent trace, local/cloud routing, token savings) | Complete |
+| Phase 5 | Thin Typer CLI (`studio`) & FastMCP server wrappers | Next |
 
 ---
 
@@ -232,6 +232,9 @@ Work follows **Red -> Green -> Refactor** and strict phase gates (`uv run poe ch
 ```powershell
 uv run poe check      # ruff lint + format check + mypy --strict + import-linter + pytest
 uv run poe cov        # pytest with branch coverage
+uv run poe report     # write reports/junit.xml and reports/htmlcov/index.html
+uv run poe serve      # start FastAPI + mounted Chainlit UI (/ui) on 127.0.0.1:8000
+uv run poe eval-ragas --dry-run  # offline check over evals/datasets/retrieval_gold.jsonl
 uv run poe db-down    # stop test pgvector container
 ```
 

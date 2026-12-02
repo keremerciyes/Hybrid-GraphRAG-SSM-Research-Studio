@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from typing import Literal
 from uuid import uuid4
 
-from ssm_studio.core.contracts.common import EmbeddingFingerprint
+from ssm_studio.core.contracts.common import EmbeddingFingerprint, ProviderKind
 from ssm_studio.core.contracts.documents import (
     DocumentRecord,
     DocumentUpsert,
@@ -36,6 +36,11 @@ from ssm_studio.core.contracts.retrieval import (
     GraphFact,
     GraphNeighborhoodParams,
     HybridSearchParams,
+)
+from ssm_studio.core.contracts.telemetry import (
+    NodeTelemetryStats,
+    TelemetryEventRecord,
+    TelemetrySummary,
 )
 from ssm_studio.core.errors import EmbeddingFingerprintMismatchError
 
@@ -81,6 +86,7 @@ class InMemoryGraphStore:
     _entity_key: dict[tuple[str, KGEntityType], str] = field(default_factory=dict)
     edges: list[_StoredEdge] = field(default_factory=list)
     mentions: dict[tuple[str, str], float] = field(default_factory=dict)
+    telemetry_events: list[TelemetryEventRecord] = field(default_factory=list)
 
     def clear(self) -> None:
         """Reset all stored state."""
@@ -95,6 +101,7 @@ class InMemoryGraphStore:
         self._entity_key.clear()
         self.edges.clear()
         self.mentions.clear()
+        self.telemetry_events.clear()
 
     async def ensure_embedding_space(self, fingerprint: EmbeddingFingerprint) -> None:
         """Store or verify canonical embedding space fingerprint."""
@@ -516,3 +523,89 @@ class InMemoryGraphStore:
                 )
             )
         return hits
+
+    async def ping(self) -> bool:
+        """Always healthy for in-memory fake."""
+        return True
+
+    async def list_documents(self, *, limit: int = 100) -> list[DocumentRecord]:
+        """Return stored documents newest first."""
+        bounded = max(1, min(limit, 200))
+        ordered = sorted(
+            self.documents.values(),
+            key=lambda d: d.created_at or datetime.min.replace(tzinfo=UTC),
+            reverse=True,
+        )
+        return ordered[:bounded]
+
+    async def record_telemetry_events(self, events: Sequence[TelemetryEventRecord]) -> int:
+        """Append telemetry records in memory."""
+        self.telemetry_events.extend(events)
+        return len(events)
+
+    async def get_telemetry_summary(self) -> TelemetrySummary:
+        """Compute summary analytics matching Postgres percentile_cont(0.95) semantics."""
+        if not self.telemetry_events:
+            return TelemetrySummary(
+                total_runs=0,
+                total_events=0,
+                local_calls=0,
+                cloud_calls=0,
+                local_ratio=0.0,
+                total_prompt_tokens=0,
+                total_completion_tokens=0,
+                total_cached_prompt_tokens=0,
+                total_raw_tokens=0,
+                total_pruned_tokens=0,
+                tokens_saved_by_pruner=0,
+                estimated_cloud_usd_avoided=0.0,
+                nodes=(),
+            )
+
+        runs = {ev.run_id for ev in self.telemetry_events}
+        local_evs = [ev for ev in self.telemetry_events if ev.provider_kind == ProviderKind.LOCAL]
+        cloud_evs = [ev for ev in self.telemetry_events if ev.provider_kind == ProviderKind.CLOUD]
+        llm_calls = len(local_evs) + len(cloud_evs)
+        total_raw = sum(ev.raw_tokens or 0 for ev in self.telemetry_events)
+        total_pruned = sum(ev.pruned_tokens or 0 for ev in self.telemetry_events)
+        saved = max(0, total_raw - total_pruned)
+        local_in = sum(ev.prompt_tokens for ev in local_evs)
+        local_out = sum(ev.completion_tokens for ev in local_evs)
+        usd_avoided = round(((local_in + saved) * 0.10 + local_out * 0.40) / 1_000_000.0, 6)
+
+        by_node: dict[str, list[float]] = {}
+        for ev in self.telemetry_events:
+            by_node.setdefault(ev.node, []).append(ev.latency_ms)
+
+        node_stats: list[NodeTelemetryStats] = []
+        for node_name in sorted(by_node):
+            vals = sorted(by_node[node_name])
+            pos = 0.95 * (len(vals) - 1)
+            lo = math.floor(pos)
+            hi = math.ceil(pos)
+            p95 = vals[lo] if lo == hi else vals[lo] + (pos - lo) * (vals[hi] - vals[lo])
+            node_stats.append(
+                NodeTelemetryStats(
+                    node=node_name,
+                    call_count=len(vals),
+                    avg_latency_ms=sum(vals) / len(vals),
+                    p95_latency_ms=p95,
+                )
+            )
+        return TelemetrySummary(
+            total_runs=len(runs),
+            total_events=len(self.telemetry_events),
+            local_calls=len(local_evs),
+            cloud_calls=len(cloud_evs),
+            local_ratio=(len(local_evs) / llm_calls) if llm_calls > 0 else 0.0,
+            total_prompt_tokens=sum(ev.prompt_tokens for ev in self.telemetry_events),
+            total_completion_tokens=sum(ev.completion_tokens for ev in self.telemetry_events),
+            total_cached_prompt_tokens=sum(
+                ev.cached_prompt_tokens or 0 for ev in self.telemetry_events
+            ),
+            total_raw_tokens=total_raw,
+            total_pruned_tokens=total_pruned,
+            tokens_saved_by_pruner=saved,
+            estimated_cloud_usd_avoided=usd_avoided,
+            nodes=tuple(node_stats),
+        )

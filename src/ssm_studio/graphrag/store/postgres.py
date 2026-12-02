@@ -11,7 +11,7 @@ from uuid import UUID
 import asyncpg
 from pgvector.asyncpg import register_vector
 
-from ssm_studio.core.contracts.common import EmbeddingFingerprint
+from ssm_studio.core.contracts.common import EmbeddingFingerprint, ProviderKind
 from ssm_studio.core.contracts.documents import (
     ChunkMetadataValue,
     ChunkType,
@@ -40,7 +40,15 @@ from ssm_studio.core.contracts.retrieval import (
     GraphNeighborhoodParams,
     HybridSearchParams,
 )
+from ssm_studio.core.contracts.telemetry import (
+    NodeTelemetryStats,
+    TelemetryEventRecord,
+    TelemetrySummary,
+)
 from ssm_studio.core.errors import DatabaseError, EmbeddingFingerprintMismatchError
+
+_CLOUD_INPUT_USD_PER_1M = 0.10
+_CLOUD_OUTPUT_USD_PER_1M = 0.40
 
 
 async def _init_connection(conn: asyncpg.Connection) -> None:
@@ -688,3 +696,144 @@ class PostgresGraphStore:
             )
             for row in rows
         ]
+
+    @property
+    def is_connected(self) -> bool:
+        """Return True when the asyncpg pool has been initialized via connect()."""
+        return self._pool is not None
+
+    async def ping(self) -> bool:
+        """Verify database reachability with a lightweight SELECT 1."""
+        try:
+            async with self._acquire() as conn:
+                val = await conn.fetchval("select 1")
+                return int(val or 0) == 1
+        except asyncpg.PostgresError as exc:
+            raise DatabaseError(f"Postgres ping failed: {exc}") from exc
+
+    async def list_documents(self, *, limit: int = 100) -> list[DocumentRecord]:
+        """List persisted documents ordered newest first (capped at 200 rows)."""
+        bounded = max(1, min(limit, 200))
+        async with self._acquire() as conn:
+            rows = await conn.fetch(
+                """
+                select id, title, file_hash, storage_path, source, pipeline_version,
+                       metadata, created_at
+                from public.documents
+                order by created_at desc
+                limit $1
+                """,
+                bounded,
+            )
+        return [_to_doc_record(row) for row in rows]
+
+    async def record_telemetry_events(self, events: Sequence[TelemetryEventRecord]) -> int:
+        """Persist node telemetry rows into public.telemetry_events."""
+        if not events:
+            return 0
+        payload = [
+            (
+                UUID(ev.run_id),
+                ev.node,
+                ev.profile.value if ev.profile is not None else None,
+                ev.model,
+                ev.provider_kind.value if ev.provider_kind is not None else None,
+                ev.latency_ms,
+                ev.prompt_tokens,
+                ev.completion_tokens,
+                ev.cached_prompt_tokens,
+                ev.raw_tokens,
+                ev.pruned_tokens,
+            )
+            for ev in events
+        ]
+        async with self._acquire() as conn:
+            await conn.executemany(
+                """
+                insert into public.telemetry_events (
+                    run_id, node, profile, model, provider_kind, latency_ms,
+                    prompt_tokens, completion_tokens, cached_prompt_tokens,
+                    raw_tokens, pruned_tokens
+                ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+                """,
+                payload,
+            )
+        return len(payload)
+
+    async def get_telemetry_summary(self) -> TelemetrySummary:
+        """Aggregate persistent telemetry analytics over public.telemetry_events."""
+        async with self._acquire() as conn:
+            agg = await conn.fetchrow(
+                """
+                select
+                    count(distinct run_id) as total_runs,
+                    count(*) as total_events,
+                    count(*) filter (where provider_kind = $1) as local_calls,
+                    count(*) filter (where provider_kind = $2) as cloud_calls,
+                    coalesce(sum(prompt_tokens), 0) as total_prompt_tokens,
+                    coalesce(sum(completion_tokens), 0) as total_completion_tokens,
+                    coalesce(sum(cached_prompt_tokens), 0) as total_cached_prompt_tokens,
+                    coalesce(sum(raw_tokens), 0) as total_raw_tokens,
+                    coalesce(sum(pruned_tokens), 0) as total_pruned_tokens,
+                    coalesce(sum(prompt_tokens) filter (where provider_kind = $1), 0)
+                        as local_prompt_tokens,
+                    coalesce(sum(completion_tokens) filter (where provider_kind = $1), 0)
+                        as local_completion_tokens
+                from public.telemetry_events
+                """,
+                ProviderKind.LOCAL.value,
+                ProviderKind.CLOUD.value,
+            )
+            node_rows = await conn.fetch(
+                """
+                select
+                    node,
+                    count(*) as call_count,
+                    coalesce(avg(latency_ms), 0.0) as avg_latency_ms,
+                    coalesce(
+                        percentile_cont(0.95) within group (order by coalesce(latency_ms, 0.0)),
+                        0.0
+                    ) as p95_latency_ms
+                from public.telemetry_events
+                group by node
+                order by node
+                """
+            )
+
+        local_calls = int(agg["local_calls"]) if agg else 0
+        cloud_calls = int(agg["cloud_calls"]) if agg else 0
+        llm_calls = local_calls + cloud_calls
+        total_raw = int(agg["total_raw_tokens"]) if agg else 0
+        total_pruned = int(agg["total_pruned_tokens"]) if agg else 0
+        saved = max(0, total_raw - total_pruned)
+        local_in = int(agg["local_prompt_tokens"]) if agg else 0
+        local_out = int(agg["local_completion_tokens"]) if agg else 0
+        usd_avoided = round(
+            ((local_in + saved) * _CLOUD_INPUT_USD_PER_1M + local_out * _CLOUD_OUTPUT_USD_PER_1M)
+            / 1_000_000.0,
+            6,
+        )
+        nodes = tuple(
+            NodeTelemetryStats(
+                node=str(row["node"]),
+                call_count=int(row["call_count"]),
+                avg_latency_ms=float(row["avg_latency_ms"]),
+                p95_latency_ms=float(row["p95_latency_ms"]),
+            )
+            for row in node_rows
+        )
+        return TelemetrySummary(
+            total_runs=int(agg["total_runs"]) if agg else 0,
+            total_events=int(agg["total_events"]) if agg else 0,
+            local_calls=local_calls,
+            cloud_calls=cloud_calls,
+            local_ratio=(local_calls / llm_calls) if llm_calls > 0 else 0.0,
+            total_prompt_tokens=int(agg["total_prompt_tokens"]) if agg else 0,
+            total_completion_tokens=int(agg["total_completion_tokens"]) if agg else 0,
+            total_cached_prompt_tokens=int(agg["total_cached_prompt_tokens"]) if agg else 0,
+            total_raw_tokens=total_raw,
+            total_pruned_tokens=total_pruned,
+            tokens_saved_by_pruner=saved,
+            estimated_cloud_usd_avoided=usd_avoided,
+            nodes=nodes,
+        )
