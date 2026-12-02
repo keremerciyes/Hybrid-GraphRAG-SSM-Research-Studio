@@ -13,7 +13,7 @@ Entry point for declarative architectural memory, research synthesis, and verifi
 
 ## Structural Code Map (Graphify)
 
-- **AST Architecture Report:** [GRAPH_REPORT.md](../../graphify-out/GRAPH_REPORT.md) — Auto-generated structural code graph (`1604` nodes, `4949` edges, `84` communities; zero LLM tokens).
+- **AST Architecture Report:** [GRAPH_REPORT.md](../../graphify-out/GRAPH_REPORT.md) — Auto-generated structural code graph (`1690` nodes, `5314` edges, `96` communities; zero LLM tokens).
 - **Queryable Graph JSON:** `graphify-out/graph.json` — Query via `graphify query "<topic>"`, `graphify path "<A>" "<B>"`, or `graphify explain "<symbol>"` before opening source files.
 - **Navigation Rule:** [.agents/rules/04-token-efficient-navigation.md](../../.agents/rules/04-token-efficient-navigation.md)
 
@@ -26,6 +26,7 @@ Entry point for declarative architectural memory, research synthesis, and verifi
 - [Phase 2 Walkthrough](../walkthroughs/phase-2.md) — Hybrid LLM gateway, KV-cache `PromptBuilder`, `HybridGraphRetriever`, and extractive `ContextPruner` verification (`75` passed, `87%` coverage).
 - [Phase 3 Walkthrough](../walkthroughs/phase-3.md) — LangGraph multi-agent `StateGraph`, specialist nodes, and AST/citation/Mermaid verifier loop (`86` passed, `6` DB integration skipped [Docker stopped], `84%` coverage).
 - [Phase 4 Walkthrough](../walkthroughs/phase-4.md) — FastAPI SSE API, Chainlit `/ui` with Local/Cloud badges and token-savings card, telemetry persistence, and opt-in `poe eval-ragas` (`94` passed, `7` DB integration skipped [Docker stopped], `83%` coverage).
+- [Phase 5 Walkthrough](../walkthroughs/phase-5.md) — Thin Typer CLI (`studio`) & FastMCP server (`studio-mcp`) with zero lower-layer refactor (`99` passed, `7` DB skipped [Docker stopped], `83%` coverage).
 
 ---
 
@@ -42,6 +43,7 @@ Entry point for declarative architectural memory, research synthesis, and verifi
 - [[2026-12-01-phase-2-gateway-retriever-pruner]] — Phase 2 verification summary: OpenAI-compatible `ModelGateway`, byte-identical `PromptBuilder`, `HybridGraphRetriever`, and `ContextPruner` eval metrics.
 - [[2026-12-02-phase-3-langgraph-multi-agent-verifier]] — Phase 3 verification summary: LangGraph `StateGraph`, specialist nodes, deterministic/sandboxed verifier loop, and `StudioEvent` streaming.
 - [[2026-12-02-phase-4-fastapi-chainlit-telemetry]] — Phase 4 verification summary: FastAPI SSE endpoints, Chainlit UI renderer, Postgres telemetry analytics, and opt-in RAGAS eval.
+- [[2026-12-02-phase-5-cli-fastmcp]] — Phase 5 verification summary: thin Typer CLI (`studio`), FastMCP server (`studio-mcp`), and zero-refactor proof against `phase-4-green`.
 
 ### SSM & Mamba Paper Notes (`papers/`)
 

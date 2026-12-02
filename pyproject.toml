@@ -32,6 +32,10 @@ ui = ["chainlit>=2.0"]
 cli = ["rich>=13.9", "typer>=0.12"]
 mcp = ["fastmcp>=2.0"]
 
+[project.scripts]
+studio = "ssm_studio.interfaces.cli:main"
+studio-mcp = "ssm_studio.interfaces.mcp_server:main"
+
 [dependency-groups]
 dev = [
     "hypothesis>=6.115",
@@ -174,6 +178,7 @@ test-live = "python -m pytest -m live"
 cov = "python -m pytest --cov --cov-report=term-missing"
 report = "python -m pytest --junitxml=reports/junit.xml --cov --cov-report=html:reports/htmlcov --cov-report=term-missing"
 serve = "python -m uvicorn ssm_studio.interfaces.api.app:get_app --factory --host 127.0.0.1 --port 8000"
+mcp = "python -m ssm_studio.interfaces.mcp_server"
 eval-ragas = "python scripts/eval_ragas.py"
 db-up = "docker compose up -d --wait postgres"
 db-migrate = "python scripts/apply_migrations.py"

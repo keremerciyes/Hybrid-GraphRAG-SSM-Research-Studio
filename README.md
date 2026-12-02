@@ -9,7 +9,7 @@ Hybrid GraphRAG and Multi-Agent Research/Coding Studio for State Space Model (SS
 | Phase 2 | OpenAI-compatible Hybrid LLM Gateway, KV-cache PromptBuilder, Retriever & Pruner | Complete |
 | Phase 3 | LangGraph Multi-Agent workflow & deterministic/LLM Verifier loop | Complete |
 | Phase 4 | FastAPI SSE + Chainlit UI (agent trace, local/cloud routing, token savings) | Complete |
-| Phase 5 | Thin Typer CLI (`studio`) & FastMCP server wrappers | Next |
+| Phase 5 | Thin Typer CLI (`studio`) & FastMCP server wrappers | Complete |
 
 ---
 
@@ -234,15 +234,25 @@ uv run poe check      # ruff lint + format check + mypy --strict + import-linter
 uv run poe cov        # pytest with branch coverage
 uv run poe report     # write reports/junit.xml and reports/htmlcov/index.html
 uv run poe serve      # start FastAPI + mounted Chainlit UI (/ui) on 127.0.0.1:8000
+uv run poe mcp        # run FastMCP stdio server (or studio-mcp / studio --help)
 uv run poe eval-ragas --dry-run  # offline check over evals/datasets/retrieval_gold.jsonl
 uv run poe db-down    # stop test pgvector container
 ```
 
 ---
 
-## Extending: CLI & FastMCP (Phase 5)
+## CLI & FastMCP Usage (Phase 5)
 
-Phase 5 adds thin wrappers in `src/ssm_studio/interfaces/` over `ResearchStudioService` (`studio` Typer CLI and FastMCP tools `search_graphrag`, `compare_papers`, `generate_ssm_code`) with zero edits to `core`, `agents`, `graphrag`, `llm`, or `ingestion`.
+Console scripts installed in the environment (`[project.scripts]`):
+
+- **CLI (`studio`):** `studio ingest`, `studio search "..."`, `studio ask "..." --coder cloud`, `studio compare S4 Mamba-2`, `studio codegen "..." --coder local`, `studio doctor`.
+- **FastMCP (`studio-mcp`):** Exposes tools `search_graphrag`, `compare_papers`, `generate_ssm_code`, and resource `papers://list` over `stdio` (default, stderr-only logs) or `streamable-http` (`studio-mcp --transport streamable-http --port 8001`).
+
+---
+
+## Walkthrough & Test Reports
+
+Per-phase verification reports live under `docs/walkthroughs/phase-0.md` through `docs/walkthroughs/phase-5.md` (indexed in `docs/vault/00-Index.md`). Running `uv run poe report` writes JUnit XML (`reports/junit.xml`) and HTML coverage (`reports/htmlcov/index.html`).
 
 ---
 

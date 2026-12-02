@@ -12,9 +12,9 @@
     "semantic_hash": "f5f8b1d0d116ea853659b073b77f20df"
   },
   "pyproject.toml": {
-    "mtime": 1796230351.1665535,
-    "seen": 1796230757.9279792,
-    "ast_hash": "cde5a78036b967563c4e4bb47a51ca60",
+    "mtime": 1796232285.8756711,
+    "seen": 1796232885.3262842,
+    "ast_hash": "e7884d1ebdfbeeddebe77a1a1eaa7347",
     "semantic_hash": ""
   },
   "scripts/__init__.py": {
@@ -612,27 +612,27 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796230727.110054,
-    "seen": 1796230757.954003,
-    "ast_hash": "25845e3ad6ca641060e7063a8ad50cc4",
+    "mtime": 1796232853.5562687,
+    "seen": 1796232885.3603468,
+    "ast_hash": "248edd3a1aec002a150ee09dbe58136d",
     "semantic_hash": ""
   },
   "docs/HANDOFF.md": {
-    "mtime": 1796230727.9368913,
-    "seen": 1796230757.954003,
-    "ast_hash": "507834b73b20a3d265d177b69e0806fa",
+    "mtime": 1796232854.3835118,
+    "seen": 1796232885.3603468,
+    "ast_hash": "6c24f7a366264011a4626aab79427a9c",
     "semantic_hash": ""
   },
   "docs/implementation_plan.md": {
-    "mtime": 1796230725.286406,
-    "seen": 1796230757.954003,
-    "ast_hash": "d3f8e51de884e76f8a4aeb02793ad33e",
+    "mtime": 1796232851.9368346,
+    "seen": 1796232885.3603468,
+    "ast_hash": "aa11a6af2d71c5091d01704ea9c195c2",
     "semantic_hash": ""
   },
   "docs/vault/00-Index.md": {
-    "mtime": 1796230730.8622847,
-    "seen": 1796230757.954003,
-    "ast_hash": "2eb480738a938fd0b73c745b3059d78d",
+    "mtime": 1796232857.3084393,
+    "seen": 1796232885.3603468,
+    "ast_hash": "455860bbdaa88f8e667809465af190d3",
     "semantic_hash": ""
   },
   "docs/vault/adrs/ADR-001-supabase-pgvector-graphrag.md": {
@@ -1125,6 +1125,48 @@
     "mtime": 1796230724.4948382,
     "seen": 1796230757.9560034,
     "ast_hash": "f894a57cffbf6fad1405333154cbba5e",
+    "semantic_hash": ""
+  },
+  "src/ssm_studio/interfaces/cli.py": {
+    "mtime": 1796232695.2304113,
+    "seen": 1796232885.3433423,
+    "ast_hash": "8562c98f8a7056e7c6eb5abe4408f417",
+    "semantic_hash": ""
+  },
+  "src/ssm_studio/interfaces/mcp_server.py": {
+    "mtime": 1796232685.092219,
+    "seen": 1796232885.3433423,
+    "ast_hash": "c835a1cdd36b62c04e38072f16838600",
+    "semantic_hash": ""
+  },
+  "tests/unit/interfaces/test_cli.py": {
+    "mtime": 1796232630.0786996,
+    "seen": 1796232885.3538256,
+    "ast_hash": "01ca27d376222f97b166b65648d52dda",
+    "semantic_hash": ""
+  },
+  "tests/unit/interfaces/test_mcp_server.py": {
+    "mtime": 1796232550.8015203,
+    "seen": 1796232885.3538256,
+    "ast_hash": "ea8bdef5835ac1c6fd19e2161d87f308",
+    "semantic_hash": ""
+  },
+  "tests/unit/interfaces/test_zero_refactor.py": {
+    "mtime": 1796232686.7389832,
+    "seen": 1796232885.3538256,
+    "ast_hash": "62fe149d110254bea95de7fe0fb3631c",
+    "semantic_hash": ""
+  },
+  "docs/vault/walkthroughs/2026-12-02-phase-5-cli-fastmcp.md": {
+    "mtime": 1796232855.269254,
+    "seen": 1796232885.361393,
+    "ast_hash": "45b8fcfaade06bbbfda3607f3cf9c2e9",
+    "semantic_hash": ""
+  },
+  "docs/walkthroughs/phase-5.md": {
+    "mtime": 1796232850.5403326,
+    "seen": 1796232885.362392,
+    "ast_hash": "002314a6eca52d73ce4eb6c46a89dcbf",
     "semantic_hash": ""
   }
 }
